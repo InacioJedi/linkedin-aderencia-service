@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aderência de Perfis à Vaga</title>
+  <style>
+    :root{
+      --bg:#0b0c0d;
+      --surface:#0f1113;
+      --muted:#889099;
+      --text:#eaeef2;
+      --border:#1b1f24;
+      --accent:#4f46e5;  /* indigo */
+      --accent-2:#22c55e;/* green */
+      --pill:#15191f;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:var(--bg); color:var(--text);
+      font:14px/1.35 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+    .container{ max-width:1080px; margin:24px auto; padding:0 16px; }
+    h1{font-size:22px;margin:0 0 8px 0;font-weight:700;letter-spacing:.2px}
+    .muted{color:var(--muted); font-size:12px; margin-bottom:14px}
+
+    .card{
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:14px;
+      box-shadow: 0 6px 20px rgba(0,0,0,.25);
+      margin-bottom:14px;
+    }
+    .card-body{ padding:14px 14px; }
+    .section-title{
+      font-weight:600; color:#cfd6dd; margin:10px 0 6px 0; letter-spacing:.2px;
+      display:flex; align-items:center; gap:8px;
+    }
+
+    label{display:block; font-weight:600; color:#cfd6dd; margin-bottom:6px}
+    input[type=text], input[type=number], textarea, select{
+      width:100%; background:#0c0f12; color:var(--text);
+      border:1px solid var(--border); border-radius:10px;
+      padding:9px 10px; outline:none;
+    }
+    input::placeholder{color:#616a74}
+    select{appearance:none}
+
+    .grid{ display:grid; gap:10px; }
+    .g-12{ grid-template-columns: repeat(12, minmax(0,1fr)); }
+    .col-6{ grid-column: span 6 / span 6; }
+    .col-12{ grid-column: span 12 / span 12; }
+    @media (max-width: 920px){
+      .col-6{ grid-column: span 12 / span 12; }
+    }
+
+    /* Pílulas de skills */
+    .skills{ display:flex; flex-wrap:wrap; gap:8px; }
+    .pill{
+      position:relative; display:inline-flex; align-items:center; gap:8px;
+      padding:6px 12px; border-radius:999px; background:var(--pill);
+      border:1px solid var(--border); color:#cfd6dd; cursor:pointer;
+      transition: all .15s ease; user-select:none;
+    }
+    .pill:hover{ border-color:#2a2f36; transform: translateY(-1px); }
+    /* input acessível, fora da área clicável para evitar duplo toggle */
+    .pill input{
+      position:absolute;
+      left:-9999px; top:auto; width:1px; height:1px;
+      overflow:hidden; opacity:0; pointer-events:none;
+    }
+
+    /* Estado selecionado: destaque forte e ✓ */
+    .pill[data-checked="true"]{
+      background:rgba(34,197,94,.14);
+      border-color:rgba(34,197,94,.6);
+      color:#e9fff1;
+      box-shadow: inset 0 0 0 1px rgba(34,197,94,.35), 0 0 0 2px rgba(34,197,94,.08);
+    }
+    .pill[data-checked="true"]::after{
+      content:"✓";
+      font-weight:800;
+      font-size:12px;
+      margin-left:2px;
+      opacity:.95;
+    }
+
+    /* Contador de selecionados */
+    .count{
+      margin-left:8px; font-size:12px; color:var(--muted);
+      background:#0c0f12; border:1px solid var(--border);
+      padding:2px 8px; border-radius:999px;
+    }
+
+    .actions{
+      display:flex; justify-content:flex-end; gap:10px; padding:10px 14px 14px;
+      border-top:1px solid var(--border);
+      background:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(15,17,19,.6) 100%);
+      border-radius:0 0 14px 14px;
+      position:sticky; bottom:0;
+    }
+    .btn{
+      padding:10px 14px; border-radius:10px; border:1px solid var(--border);
+      background:#0c0f12; color:var(--text); cursor:pointer; font-weight:600;
+    }
+    .btn-primary{
+      background:var(--accent); border-color:rgba(79,70,229,.8); color:#fff;
+    }
+    .btn-primary:hover{ filter:brightness(1.08) }
+
+    table{ width:100%; border-collapse:collapse; }
+    thead th{
+      text-align:left; font-weight:700; color:#cfd6dd; padding:10px;
+      border-bottom:1px solid var(--border); font-size:12px; letter-spacing:.3px;
+    }
+    tbody td{
+      padding:10px; border-bottom:1px solid var(--border); vertical-align:top; color:#d9e1e8;
+    }
+    tbody tr:hover{ background:#0c0f12; }
+
+    .inline-help{ font-size:12px; color:var(--muted); margin-top:4px }
+    .block{ margin-top:8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Aderência de Perfis à Vaga</h1>
+    <p class="muted">Use as opções. O formulário normaliza tudo para minúsculas e separa habilidades por ponto e vírgula.</p>
+
+    <div class="card">
+      <div class="card-body">
+        <form id="vacancyForm">
+          <div class="grid g-12">
+            <div class="col-6">
+              <label>Título da vaga</label>
+              <input type="text" name="title" placeholder="Ex.: Desenvolvedor Back-end Java" />
+            </div>
+            <div class="col-6">
+              <label>Grau de escolaridade mínimo</label>
+              <select name="education_req" required>
+                <option value="">Selecione...</option>
+                <option>Graduação</option>
+                <option>Tecnólogo</option>
+                <option>Pós</option>
+                <option>Mestrado</option>
+                <option>Doutorado</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Obrigatórios -->
+          <div class="block">
+            <div class="section-title">
+              Conhecimentos obrigatórios
+              <span class="count" id="mandatoryCount">0 selecionados</span>
+            </div>
+            <div class="skills" id="mandatorySkills">
+              <label class="pill"><input type="checkbox" value="java"><span>Java</span></label>
+              <label class="pill"><input type="checkbox" value="spring"><span>Spring</span></label>
+              <label class="pill"><input type="checkbox" value="quarkus"><span>Quarkus</span></label>
+              <label class="pill"><input type="checkbox" value="sql"><span>SQL</span></label>
+              <label class="pill"><input type="checkbox" value="postgresql"><span>PostgreSQL</span></label>
+              <label class="pill"><input type="checkbox" value="mysql"><span>MySQL</span></label>
+              <label class="pill"><input type="checkbox" value="git"><span>Git</span></label>
+              <label class="pill"><input type="checkbox" value="docker"><span>Docker</span></label>
+              <label class="pill"><input type="checkbox" value="kubernetes"><span>Kubernetes</span></label>
+            </div>
+            <input type="text" id="mandatoryExtra" placeholder="Outras obrigatórias separadas por ; (opcional)" />
+            <div class="inline-help">Dica: clique nas pílulas para selecionar ou digite adicionais.</div>
+          </div>
+
+          <!-- Desejáveis -->
+          <div class="block">
+            <div class="section-title">
+              Conhecimentos desejados
+              <span class="count" id="desiredCount">0 selecionados</span>
+            </div>
+            <div class="skills" id="desiredSkills">
+              <label class="pill"><input type="checkbox" value="aws"><span>AWS</span></label>
+              <label class="pill"><input type="checkbox" value="azure"><span>Azure</span></label>
+              <label class="pill"><input type="checkbox" value="gcp"><span>GCP</span></label>
+              <label class="pill"><input type="checkbox" value="kafka"><span>Kafka</span></label>
+              <label class="pill"><input type="checkbox" value="redis"><span>Redis</span></label>
+              <label class="pill"><input type="checkbox" value="rabbitmq"><span>RabbitMQ</span></label>
+              <label class="pill"><input type="checkbox" value="graphql"><span>GraphQL</span></label>
+              <label class="pill"><input type="checkbox" value="micronaut"><span>Micronaut</span></label>
+              <label class="pill"><input type="checkbox" value="keycloak"><span>Keycloak</span></label>
+            </div>
+            <input type="text" id="desiredExtra" placeholder="Outras desejáveis separadas por ; (opcional)" />
+          </div>
+
+          <div class="grid g-12 block">
+            <div class="col-6">
+              <label>Tempo de experiência mínimo (anos)</label>
+              <input type="number" step="0.1" name="min_years" value="0" />
+            </div>
+            <div class="col-6">
+              <label>Outras observações</label>
+              <input type="text" name="observations" placeholder="Ex.: inglês, disponibilidade, certificações" />
+            </div>
+          </div>
+
+          <div class="block">
+            <label>Dataset de candidatos (CSV ou JSON)</label>
+            <input type="file" name="dataset" accept=".csv,.json" required />
+          </div>
+
+          <div class="actions">
+            <button class="btn" type="button" id="clearBtn">Limpar seleção</button>
+            <button class="btn btn-primary" type="submit">Calcular Top 5</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card" id="results" style="display:none;">
+      <div class="card-body">
+        <div class="section-title">Top 5 candidatos</div>
+        <table id="resultsTable">
+          <thead>
+            <tr><th>Nome</th><th>Adesão (%)</th><th>Perfil</th><th>Motivo</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function updateCounts(){
+      const m = document.querySelectorAll('#mandatorySkills input[type=checkbox]:checked').length;
+      const d = document.querySelectorAll('#desiredSkills input[type=checkbox]:checked').length;
+      const mEl = document.getElementById('mandatoryCount');
+      const dEl = document.getElementById('desiredCount');
+      if (mEl) mEl.textContent = `${m} selecionado${m===1?'':'s'}`;
+      if (dEl) dEl.textContent = `${d} selecionado${d===1?'':'s'}`;
+    }
+
+    // Sincroniza o estado visual das pílulas com base nos checkboxes
+    function syncPillStates(scope=document){
+      scope.querySelectorAll('.pill').forEach(p=>{
+        const input = p.querySelector('input[type=checkbox]');
+        p.dataset.checked = input && input.checked ? 'true' : 'false';
+      });
+      updateCounts();
+    }
+
+    // Apenas reflete no visual quando o checkbox muda (sem duplo toggle)
+    function bindContainers(){
+      ['mandatorySkills','desiredSkills'].forEach(id=>{
+        const box = document.getElementById(id);
+        if(!box) return;
+
+        box.addEventListener('change', (e)=>{
+          const input = e.target.closest('input[type=checkbox]');
+          if(!input) return;
+          const pill = input.closest('.pill');
+          if(!pill) return;
+          pill.dataset.checked = input.checked ? 'true' : 'false';
+          updateCounts();
+        });
+
+        // Inicializa estados ao carregar
+        box.querySelectorAll('.pill').forEach(p=>{
+          const input = p.querySelector('input[type=checkbox]');
+          if(!input) return;
+          p.dataset.checked = input.checked ? 'true' : 'false';
+        });
+      });
+    }
+
+    function gatherSkills(containerId, extraId) {
+      const checked = Array.from(document.querySelectorAll(`#${containerId} input[type=checkbox]:checked`))
+        .map(el => el.value.trim().toLowerCase());
+      const extra = (document.getElementById(extraId).value || "")
+        .split(";")
+        .map(s => s.trim().toLowerCase())
+        .filter(Boolean);
+      return Array.from(new Set([...checked, ...extra]));
+    }
+
+    function buildFormData(formEl) {
+      const fd = new FormData(formEl);
+      const edu = (fd.get("education_req") || "").toString().trim();
+      fd.set("education_req", edu);
+
+      const mandatory = gatherSkills("mandatorySkills", "mandatoryExtra").join("; ");
+      const desired = gatherSkills("desiredSkills", "desiredExtra").join("; ");
+      fd.set("mandatory_skills", mandatory);
+      fd.set("desired_skills", desired);
+
+      fd.set("title", (fd.get("title") || "").toString().trim());
+      fd.set("observations", (fd.get("observations") || "").toString().trim());
+      return fd;
+    }
+
+    const form = document.getElementById("vacancyForm");
+    const results = document.getElementById("results");
+    const tbody = document.querySelector("#resultsTable tbody");
+    const clearBtn = document.getElementById("clearBtn");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = buildFormData(form);
+
+      const res = await fetch("/score", { method: "POST", body: fd });
+      const data = await res.json();
+      if (data.error) { alert(data.error); return; }
+
+      tbody.innerHTML = "";
+      data.top5.forEach(row => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${row.name || ""}</td>
+          <td><strong>${row.final_percent}</strong></td>
+          <td>${row.profile_url ? `<a target="_blank" href="${row.profile_url}">Abrir</a>` : "-"}</td>
+          <td>${row.explanation}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+      results.style.display = "block";
+      window.scrollTo({ top: results.offsetTop - 12, behavior: "smooth" });
+    });
+
+    clearBtn.addEventListener("click", ()=>{
+      form.reset();
+      document.getElementById("mandatoryExtra").value = "";
+      document.getElementById("desiredExtra").value = "";
+      syncPillStates();
+    });
+
+    // Inicialização
+    bindContainers();
+    syncPillStates();
+  </script>
+</body>
+</html>

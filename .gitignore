@@ -1,0 +1,28 @@
+@"
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pytest_cache/
+*.coverage
+coverage.xml
+
+# Virtual env
+.venv/
+env/
+venv/
+
+# IDE / SO
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Builds / logs
+dist/
+build/
+*.log
+
+# Artefatos locais
+*.zip
+"@ | Out-File -Encoding UTF8 .gitignore
